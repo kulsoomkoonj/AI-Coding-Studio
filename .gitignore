@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+out/
+.vite/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+.secrets/
+.aws/
+.ssh/
+credentials.json
+secrets.json
+
+# Local AI / Ollama models (large; stored externally)
+.ollama/
+models/
+*.gguf
+*.bin
+*.safetensors
+
+# Studio project memory (per-project, not for publishing)
+.studio/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Temporary & backup files
+*.bak
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

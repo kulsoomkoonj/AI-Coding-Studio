@@ -1,0 +1,25 @@
+{
+  "name": "ai-coding-studio-starter",
+  "version": "0.2.2",
+  "private": true,
+  "description": "Approval-gated local coding agent MVP built around the official Codex SDK.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "gui:api": "node src/gui-server.mjs",
+    "gui": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@openai/codex-sdk": "0.162.1",
+    "@vitejs/plugin-react": "^6.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.3.4"
+  }
+}
