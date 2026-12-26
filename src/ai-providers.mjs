@@ -1,9 +1,11 @@
 /**
  * Pluggable AI Provider Architecture for AI Coding Studio
  * Supports:
- * - MockProvider: Deterministic, zero-cost, offline simulation (Milestone 1 default)
+ * - OllamaProvider: Local Ollama chat and agent proposals (GUI default)
+ * - MockProvider: Deterministic, zero-cost, offline simulation for demos and tests
  * - OpenAIProvider: Cloud Responses API (optional when OPENAI_API_KEY is present)
- * - OllamaProvider: Architectural stub for future local models
+ *
+ * The CLI in src/cli.mjs uses @openai/codex-sdk separately from these GUI providers.
  */
 
 export class MockAIProvider {
