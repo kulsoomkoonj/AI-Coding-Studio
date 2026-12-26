@@ -157,16 +157,22 @@ export async function deleteWorkspaceItem(root = demoWorkspace, relative) {
   return { path: relative, deleted: true };
 }
 
+function runGit(root, args, timeout = 5000) {
+  try {
+    return execFileSync('git', ['-C', root, ...args], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout, windowsHide: true,
+    }).trim();
+  } catch {
+    return '';
+  }
+}
+
+export function isGitWorkTree(root = demoWorkspace) {
+  return runGit(root, ['rev-parse', '--is-inside-work-tree']) === 'true';
+}
+
 export function readGitStatus(root = demoWorkspace) {
-  const run = (args) => {
-    try {
-      return execFileSync('git', ['-C', root, ...args], {
-        encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 5000, windowsHide: true,
-      }).trim();
-    } catch {
-      return '';
-    }
-  };
+  const run = (args) => runGit(root, args);
 
   const branch = run(['branch', '--show-current']) || '(detached)';
   const rawEntries = run(['status', '--short', '--untracked-files=normal']).split(/\r?\n/).filter(Boolean);
@@ -440,7 +446,7 @@ export function createGuiServer({ root = null, logger = console, model = null } 
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({
           path: canonical,
           name: path.basename(canonical),
-          isGit: Boolean(gitInfo.branch && gitInfo.branch !== '(detached)'),
+          isGit: isGitWorkTree(root),
           branch: gitInfo.branch,
           isDemo: canonical === await realpath(demoWorkspace).catch(() => demoWorkspace),
         }));

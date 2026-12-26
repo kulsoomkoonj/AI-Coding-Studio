@@ -135,6 +135,7 @@ test('Milestone 1: Git status, diff, scripts, and workspace endpoints', async (t
   const wsData = await wsRes.json();
   assert.ok(wsData.name.includes('demo-workspace'));
   assert.equal(wsData.isGit, true);
+  assert.ok(wsData.branch);
 
   // Git status endpoint
   const gitRes = await request(port, '/api/git');
