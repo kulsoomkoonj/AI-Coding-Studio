@@ -2,7 +2,9 @@
   "name": "ai-coding-studio-starter",
   "version": "0.2.2",
   "private": true,
-  "description": "Approval-gated local coding agent MVP built around the official Codex SDK.",
+  "description": "Local-first coding studio with an approval-gated agent. The GUI defaults to Ollama; the CLI uses the official Codex SDK.",
+  "license": "MIT",
+  "author": "Kulsoom Koonj",
   "type": "module",
   "engines": {
     "node": ">=22"
