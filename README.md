@@ -1,5 +1,8 @@
 # AI Coding Studio
 
+[![CI](https://github.com/kulsoomkoonj/AI-Coding-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/kulsoomkoonj/AI-Coding-Studio/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/License-MIT-1F2937?style=flat-square)
+
+
 A local-first coding environment with a human-approved agent loop. Open a local project, ask questions about the code, and review every proposed edit before it is written to disk.
 
 The GUI defaults to [Ollama](https://ollama.com) (`qwen2.5-coder`). A mock provider covers offline demos and the test suite. An optional OpenAI Responses API provider is available when `OPENAI_API_KEY` is set. The separate CLI (`npm start`) uses the official `@openai/codex-sdk`.
