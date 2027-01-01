@@ -30,6 +30,69 @@ const chatMaxBytes = 8 * 1024;
 const chatMaxHistory = 12;
 const chatMaxChars = 4000;
 
+// Child test/build processes receive only the variables they need to start.
+// Secrets such as OPENAI_API_KEY stay in the parent process.
+const SCRIPT_ENV_ALLOWLIST = [
+  'PATH',
+  'Path',
+  'HOME',
+  'USERPROFILE',
+  'HOMEDRIVE',
+  'HOMEPATH',
+  'LANG',
+  'LANGUAGE',
+  'LC_ALL',
+  'LC_COLLATE',
+  'LC_CTYPE',
+  'LC_MESSAGES',
+  'LC_MONETARY',
+  'LC_NUMERIC',
+  'LC_TIME',
+  'LC_ADDRESS',
+  'LC_IDENTIFICATION',
+  'LC_MEASUREMENT',
+  'LC_NAME',
+  'LC_PAPER',
+  'LC_TELEPHONE',
+  'NODE_ENV',
+  'TMPDIR',
+  'TMP',
+  'TEMP',
+  'SystemRoot',
+  'SYSTEMROOT',
+  'windir',
+  'WINDIR',
+  'ComSpec',
+  'COMSPEC',
+  'PATHEXT',
+  'APPDATA',
+  'LOCALAPPDATA',
+  'PROGRAMDATA',
+  'ProgramData',
+];
+
+export function getScriptEnvAllowlist(extra = process.env.STUDIO_SCRIPT_ENV_ALLOWLIST) {
+  const names = new Set(SCRIPT_ENV_ALLOWLIST);
+  if (typeof extra === 'string' && extra.trim()) {
+    for (const name of extra.split(',').map((part) => part.trim()).filter(Boolean)) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
+export function buildScriptEnv(sourceEnv = process.env, extraAllowlist = sourceEnv.STUDIO_SCRIPT_ENV_ALLOWLIST) {
+  const allowlist = getScriptEnvAllowlist(extraAllowlist);
+  const env = {};
+  for (const [key, value] of Object.entries(sourceEnv)) {
+    if (value === undefined) continue;
+    if (allowlist.has(key) || key.startsWith('LC_')) env[key] = value;
+  }
+  env.CI = 'true';
+  env.FORCE_COLOR = '0';
+  return env;
+}
+
 let currentRunningChild = null;
 
 export function originAllowed(req) {
@@ -267,7 +330,7 @@ export async function executeWorkspaceScript(root = demoWorkspace, scriptName) {
       timeout: 30_000,
       maxBuffer: 1024 * 1024,
       windowsHide: true,
-      env: { ...process.env, CI: 'true', FORCE_COLOR: '0' },
+      env: buildScriptEnv(),
     }, (error, out, err) => {
       currentRunningChild = null;
       const durationMs = Date.now() - startTime;
