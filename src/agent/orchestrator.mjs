@@ -65,6 +65,7 @@ export class AgentOrchestrator {
       approvalEvent: null,
       verificationResult: null,
       error: null,
+      rollbackError: null,
       createdAt: new Date().toISOString(),
     };
 
@@ -194,15 +195,36 @@ export class AgentOrchestrator {
       } else {
         // Auto-rollback the failed patch to keep the workspace safe, then record
         // the failure so a human-approved retry can be generated with context.
-        try { await this.patchService.rollbackPatch(taskId); globalAuditLogger.log('PATCH_ROLLED_BACK', { taskId, reason: 'verification failed' }); } catch {}
+        try {
+          await this.patchService.rollbackPatch(taskId);
+          this.currentTask.rollbackError = null;
+          globalAuditLogger.log('PATCH_ROLLED_BACK', { taskId, reason: 'verification failed' });
+        } catch (rollbackErr) {
+          this.currentTask.rollbackError = rollbackErr.message;
+          this.currentTask.error = `Automatic rollback failed after verification failure: ${rollbackErr.message}`;
+          globalAuditLogger.log('PATCH_ROLLBACK_FAILED', {
+            taskId,
+            reason: 'verification failed',
+            error: rollbackErr.message,
+          });
+        }
         this.currentTask.lastFailure = {
           stderr: (verifyResult.stderr || verifyResult.stdout || '').slice(0, 1500),
           exitCode: verifyResult.exitCode,
           attempt: (this.currentTask.attempt || 1),
         };
         this.currentTask.retryAvailable = (this.currentTask.attempt || 1) < 3;
-        this.stateMachine.transitionTo(AgentState.FAILED, { taskId, reason: 'Verification tests failed' });
-        globalAuditLogger.log('TASK_FAILED_VERIFICATION', { taskId, exitCode: verifyResult.exitCode });
+        this.stateMachine.transitionTo(AgentState.FAILED, {
+          taskId,
+          reason: this.currentTask.rollbackError
+            ? `Verification tests failed; automatic rollback failed: ${this.currentTask.rollbackError}`
+            : 'Verification tests failed',
+        });
+        globalAuditLogger.log('TASK_FAILED_VERIFICATION', {
+          taskId,
+          exitCode: verifyResult.exitCode,
+          rollbackError: this.currentTask.rollbackError,
+        });
       }
 
       return this.getTaskSummary();
@@ -358,6 +380,7 @@ export class AgentOrchestrator {
         approvalEvent: this.currentTask.approvalEvent,
         verificationResult: this.currentTask.verificationResult,
         error: this.currentTask.error,
+        rollbackError: this.currentTask.rollbackError,
         createdAt: this.currentTask.createdAt,
         attempt: this.currentTask.attempt || 1,
         retryAvailable: Boolean(this.currentTask.retryAvailable),
